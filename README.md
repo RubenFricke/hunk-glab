@@ -85,7 +85,7 @@ Each release lists the Hunk it needs. When a release raises that minimum, its no
 ## Known limitations
 
 - **gitlab.com only.** GitLab Self-Managed and GitLab Dedicated are not supported yet.
-- **Comparisons with larger files are refused.** GitLab's comparison API leaves out the changes of every file with a diff of about 20 KB or more, and offers no way to get them, so such a comparison is refused with a pointer to `hunk diff base...head`. Commits are affected only by files above about 200 KB.
+- **Comparisons can hit GitLab's diff limits.** GitLab's comparison API can leave out a file's diff at about 20 KB. It can also leave out further diffs after roughly 100 files, or sooner if the comparison reaches a limit on lines or total diff size. When GitLab leaves out a diff, hunk-glab stops and suggests `hunk diff base...head` in a checkout with both refs. For commits, the per-file limit is about 200 KB.
 - **A crash can leave a patch behind.** The temporary patch is removed when Hunk shuts down, but not when the process is killed.
 
 ## Development
