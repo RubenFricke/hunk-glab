@@ -138,7 +138,7 @@ const GLAB_CLI_REFERENCE: GlabCliReference = {
           args: 'main...feature',
           description: 'infer the project from the local origin',
         },
-        { args: 'v1.126.0...v1.127.0 --repo gitlab-org/cli' },
+        { args: 'v1.127.0...v1.128.0 --repo gitlab-org/cli' },
       ],
       notes: ['Use three dots exactly. Pass Hunk patch options after `--`.'],
     },
