@@ -45,14 +45,14 @@ jobs:
         run: |
           version="${REQUESTED:-$(npm view hunkdiff dist-tags.latest)}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Without the exemption, the three-day wait in bunfig.toml would quietly
-      # install the previous Hunk on the day a new one comes out. --no-save
-      # keeps package.json on the minimum, which the README test reads.
+      # Hunk ships its Linux x64 binary separately. Exempt both packages from
+      # the three-day wait so this runner can test a release on its first day.
+      # --no-save keeps the minimum version in package.json for the README test.
       - name: Install Hunk ${{ steps.hunk.outputs.version }}
         env:
           VERSION: ${{ steps.hunk.outputs.version }}
         run: |
-          bun add --dev --exact --no-save "hunkdiff@$VERSION" --minimum-release-age-excludes=hunkdiff
+          bun add --dev --exact --no-save "hunkdiff@$VERSION" --minimum-release-age-excludes=hunkdiff,hunkdiff-linux-x64
           installed="$(node_modules/.bin/hunk --version)"
           if [ "$installed" != "$VERSION" ]; then
             echo "Expected Hunk $VERSION, but the installed hunk says $installed." >&2
