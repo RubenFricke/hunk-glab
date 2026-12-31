@@ -24,14 +24,27 @@ describe('parseMergeRequestLocator', () => {
     [
       'https://gitlab.com/gitlab-org/cli/-/merge_requests/4306',
       'gitlab-org/cli',
+      4306,
     ],
     [
       'https://GitLab.com/Group/Sub/Project/-/merge_requests/7',
       'Group/Sub/Project',
+      7,
     ],
-  ])('reads the URL %s', (value, path) => {
-    expect(parseMergeRequestLocator(value)).toMatchObject({
+    [
+      'https://gitlab.com/group/subgroup/project/-/merge_requests/123',
+      'group/subgroup/project',
+      123,
+    ],
+    [
+      'https://gitlab.com/group/subgroup/project/-/merge_requests/123/',
+      'group/subgroup/project',
+      123,
+    ],
+  ])('reads the URL %s', (value, path, iid) => {
+    expect(parseMergeRequestLocator(value)).toEqual({
       project: { kind: 'path', path },
+      iid,
     });
   });
 
