@@ -19,6 +19,16 @@ describe('parseGitLabRemote', () => {
   });
 
   it.each([
+    ['ssh://git@gitlab.com:22/team/app.git', 'team/app'],
+    ['ssh://git@gitlab.com:22/22/app.git', '22/app'],
+    ['https://user@gitlab.com:443/team/app.git', 'team/app'],
+    ['git@gitlab.com:22/app.git', '22/app'],
+    ['git@gitlab.com:2222/app.git', '2222/app'],
+  ])('keeps numeric groups and omits the port in %s', (remote, path) => {
+    expect(parseGitLabRemote(remote)).toEqual({ kind: 'path', path });
+  });
+
+  it.each([
     'git@github.com:RubenFricke/hunk-glab.git',
     'https://gitlab.example.com/group/project.git',
     'ssh://git@altssh.gitlab.com:443/group/project.git',
