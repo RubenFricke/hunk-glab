@@ -25,6 +25,9 @@ const DIFF = 'diff --git a/a b/a\n';
 
 describe('glabExtension', () => {
   beforeEach(() => {
+    vi.stubEnv('GITLAB_TOKEN', undefined);
+    vi.stubEnv('GITLAB_ACCESS_TOKEN', undefined);
+
     const respond = respondWithMergeRequest({
       path: 'gitlab-org/cli',
       iid: 4306,
@@ -34,6 +37,7 @@ describe('glabExtension', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
