@@ -85,6 +85,10 @@ describe('parseMergeRequestLocator', () => {
       'https://gitlab.com/a/b/-/merge_requests/0',
       'Invalid merge-request number: 0',
     ],
+    [
+      'https://gitlab.com/a/b/-/merge_requests/0/',
+      'Invalid merge-request number: 0',
+    ],
     ['project!1', 'Invalid GitLab project: project'],
     ['a/b!x', 'Invalid merge-request number: x'],
     ['a/b!1!2', 'Invalid GitLab merge-request locator: a/b!1!2'],
