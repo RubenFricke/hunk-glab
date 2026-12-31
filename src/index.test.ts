@@ -83,4 +83,19 @@ describe('glabExtension', () => {
     await replacement.shutdown();
     expect(existsSync(dirname(patchPath))).toBe(false);
   });
+
+  it('ignores a late shutdown after the next session starts', async () => {
+    const first = register();
+    const firstPatch = await first.openPatch();
+    await first.shutdown();
+    expect(existsSync(dirname(firstPatch))).toBe(false);
+
+    const next = register();
+    const nextPatch = await next.openPatch();
+    await first.shutdown();
+    expect(await readFile(nextPatch, 'utf8')).toBe(DIFF);
+
+    await next.shutdown();
+    expect(existsSync(dirname(nextPatch))).toBe(false);
+  });
 });
