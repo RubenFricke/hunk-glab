@@ -50,7 +50,9 @@ describe('parseMergeRequestLocator', () => {
 
   it.each([
     'https://gitlab.com/a/b/-/merge_requests/1/diffs',
-    'https://gitlab.com/a/b/-/merge_requests/1/',
+    'https://gitlab.com/a/b/-/merge_requests/1//',
+    'https://gitlab.com/a/b/-/merge_requests/1/diffs/..',
+    'https://gitlab.com/a/b/-/merge_requests/1\\',
     'https://gitlab.com/a/b/merge_requests/1',
     'https://gitlab.com/a/b/-/issues/1',
     'https://gitlab.com/-/merge_requests/1',
