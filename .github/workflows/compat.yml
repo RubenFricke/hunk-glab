@@ -31,6 +31,9 @@ jobs:
     name: Newest Hunk
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,15 +48,22 @@ jobs:
         run: |
           version="${REQUESTED:-$(npm view hunkdiff dist-tags.latest)}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Without the exemption, the three-day wait in bunfig.toml would quietly
-      # install the previous Hunk on the day a new one comes out. --no-save
-      # keeps package.json on the minimum, which the README test reads.
+      # Hunk ships the launcher and the platform binary in separate packages.
+      # Exempt both from the three-day wait to test new releases immediately.
+      # --no-save keeps the minimum version in package.json for the README test.
       - name: Install Hunk ${{ steps.hunk.outputs.version }}
         env:
           VERSION: ${{ steps.hunk.outputs.version }}
         run: |
-          bun add --dev --exact --no-save "hunkdiff@$VERSION" --minimum-release-age-excludes=hunkdiff
-          installed="$(node_modules/.bin/hunk --version)"
+          platform="$(node -p 'process.platform.replace("win32", "windows") + "-" + process.arch')"
+          bun add --dev --exact --no-save "hunkdiff@$VERSION" \
+            --minimum-release-age-excludes="hunkdiff,hunkdiff-$platform"
+
+          launcher="$(node -p '
+            const { bin } = require("./node_modules/hunkdiff/package.json");
+            typeof bin === "string" ? bin : bin.hunk
+          ')"
+          installed="$(node "node_modules/hunkdiff/$launcher" --version)"
           if [ "$installed" != "$VERSION" ]; then
             echo "Expected Hunk $VERSION, but the installed hunk says $installed." >&2
             exit 1
