@@ -64,7 +64,14 @@ const parseMergeRequestLocator = (value: string): MergeRequestLocator => {
       'Merge-request URLs must be unmodified https://gitlab.com URLs.',
     );
   }
-  const path = MERGE_REQUEST_PATH.exec(url.pathname);
+
+  let pathname = url.pathname;
+  /** URL also turns a backslash or a final /diffs/.. into a slash. */
+  if (pathname.endsWith('/') && value.slice(url.origin.length) === pathname) {
+    pathname = pathname.slice(0, -1);
+  }
+
+  const path = MERGE_REQUEST_PATH.exec(pathname);
   if (path?.[1] === undefined || path[2] === undefined) {
     throw buildInvocationError(
       'GitLab merge-request URLs must end with /group/project/-/merge_requests/number.',

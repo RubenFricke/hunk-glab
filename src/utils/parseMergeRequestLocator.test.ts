@@ -24,14 +24,27 @@ describe('parseMergeRequestLocator', () => {
     [
       'https://gitlab.com/gitlab-org/cli/-/merge_requests/4306',
       'gitlab-org/cli',
+      4306,
     ],
     [
       'https://GitLab.com/Group/Sub/Project/-/merge_requests/7',
       'Group/Sub/Project',
+      7,
     ],
-  ])('reads the URL %s', (value, path) => {
-    expect(parseMergeRequestLocator(value)).toMatchObject({
+    [
+      'https://gitlab.com/group/subgroup/project/-/merge_requests/123',
+      'group/subgroup/project',
+      123,
+    ],
+    [
+      'https://gitlab.com/group/subgroup/project/-/merge_requests/123/',
+      'group/subgroup/project',
+      123,
+    ],
+  ])('reads the URL %s', (value, path, iid) => {
+    expect(parseMergeRequestLocator(value)).toEqual({
       project: { kind: 'path', path },
+      iid,
     });
   });
 
@@ -50,7 +63,9 @@ describe('parseMergeRequestLocator', () => {
 
   it.each([
     'https://gitlab.com/a/b/-/merge_requests/1/diffs',
-    'https://gitlab.com/a/b/-/merge_requests/1/',
+    'https://gitlab.com/a/b/-/merge_requests/1//',
+    'https://gitlab.com/a/b/-/merge_requests/1/diffs/..',
+    'https://gitlab.com/a/b/-/merge_requests/1\\',
     'https://gitlab.com/a/b/merge_requests/1',
     'https://gitlab.com/a/b/-/issues/1',
     'https://gitlab.com/-/merge_requests/1',
@@ -68,6 +83,10 @@ describe('parseMergeRequestLocator', () => {
     ],
     [
       'https://gitlab.com/a/b/-/merge_requests/0',
+      'Invalid merge-request number: 0',
+    ],
+    [
+      'https://gitlab.com/a/b/-/merge_requests/0/',
       'Invalid merge-request number: 0',
     ],
     ['project!1', 'Invalid GitLab project: project'],
