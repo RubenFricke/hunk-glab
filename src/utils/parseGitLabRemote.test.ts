@@ -19,13 +19,32 @@ describe('parseGitLabRemote', () => {
   });
 
   it.each([
+    ['ssh://git@gitlab.com:22/team/app.git', 'team/app'],
+    ['ssh://git@gitlab.com:22/22/app.git', '22/app'],
+    ['https://user@gitlab.com:443/team/app.git', 'team/app'],
+    ['git@gitlab.com:22/app.git', '22/app'],
+    ['git@gitlab.com:2222/app.git', '2222/app'],
+  ])('keeps numeric groups and omits the port in %s', (remote, path) => {
+    expect(parseGitLabRemote(remote)).toEqual({ kind: 'path', path });
+  });
+
+  it.each([
     'git@github.com:RubenFricke/hunk-glab.git',
     'https://gitlab.example.com/group/project.git',
+    'https://example.org/@gitlab.com:22/app.git',
     'ssh://git@altssh.gitlab.com:443/group/project.git',
+    'ssh://git@gitlab.com:invalid/team/app.git',
+    'ssh://git@gitlab.com:2222/team/app.git',
+    'ssh://git@gitlab.com:443/team/app.git',
+    'ssh://git@gitlab.com:22/app.git',
+    'git://git@gitlab.com:22/team/app.git',
+    'https://user@gitlab.com:8443/team/app.git',
     'https://gitlab.com:8443/group/project.git',
     'https://gitlab.com/group/project.git?ref=main',
     'https://gitlab.com/group/project.git#main',
     'http+ssh://gitlab.com/group/project',
+    'git/team@gitlab.com:team/app.git',
+    'https:user@gitlab.com:443/team/app.git',
     'git@gitlab.com:project.git',
     'https://gitlab.com/group/project/',
     'file:///srv/git/project.git',
